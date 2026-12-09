@@ -1,0 +1,1133 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.10in,top=0.88in,bottom=0.92in]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{xcolor,placeins,tikz}
+\definecolor{inkblue}{RGB}{30,68,98}
+\definecolor{seamgreen}{RGB}{41,104,94}
+\usepackage[colorlinks,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Choiceless Polynomial Time on Unordered Hypercubes and Box-Product CFI Graphs},pdfauthor={Qian Peng and Peiwei Wu}}
+\newtheorem{mainthm}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{prop}[lemma]{Proposition}
+\newtheorem{cor}[lemma]{Corollary}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\CPT}{\mathrm{CPT}}
+\newcommand{\CFI}{\mathrm{CFI}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Valid}{\operatorname{Valid}}
+\newcommand{\HF}{\operatorname{HF}}
+\newcommand{\join}{\operatorname{join}}
+\newcommand{\Int}{\operatorname{int}}
+\newcommand{\dir}{\mathrm{dir}}
+\newcommand{\dd}{\operatorname{dist}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1.8em}
+\setcounter{topnumber}{2}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\topfraction}{.9}
+\raggedbottom
+\title{Choiceless Polynomial Time on Unordered\\ Hypercubes and Box-Product CFI Graphs}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.
+ORCID \href{https://orcid.org/0009-0009-2486-2485}{0009-0009-2486-2485}.}
+\qquad Peiwei Wu\thanks{ORCID \href{https://orcid.org/0009-0008-3096-1669}{0009-0008-3096-1669}.}}
+\date{9 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Choiceless polynomial time with counting decides the Cai--F\"urer--Immerman parity query on
+unordered hypercubes, starting from either of two adjacency encodings. A cut of a cube face
+gives a local representation of a sum of unlabelled edge values. Two cuts have a common
+refinement into four quarters, which identifies their representations without ordering the
+directions. More generally, binary CFI parity is definable when the base admits interpretable
+product coordinates whose factor orders sum to \(O(\log N)\), where \(N\) counts the input
+atoms. Comparing two elements of a torsor on the square of the base accounts for every
+edge, including edges outside the Cartesian product graph. Applications include Hamming
+graphs, products of bounded-order factors, and folded cubes. On hypercubes with explicit
+directed cyclic ports, one program computes the entire twist modulo \(q\), uniformly in \(q\).
+A separate padding reduction decides the CFI query on the colored ring of cliques of
+Lichter and Schweitzer.
+\end{abstract}
+\noindent\textit{Keywords.} Choiceless polynomial time, CFI graphs, hypercubes, graph products, torsors.\\
+\textit{2020 Mathematics Subject Classification.} 03C13, 68Q19, 05C76.
+
+\section{Parity without an order on the directions}\label{sec:intro}
+The two values carried by an edge of a binary CFI graph come without a numbering.
+Once each pair is numbered, every vertex gadget gives a bit, and the sum of those
+bits is independent of all the numberings. The difficulty is to form that sum
+while keeping only polynomially many objects. On an ordered base one can incorporate one
+vertex at a time \cite{drr}. Pakusa, Schalth\"ofer and Selman (PSS) extended this method to a base
+preorder with classes of size at most the logarithm of the base order \cite[Theorem~1]{pss}.
+On the \(n\)-cube \(H_n\), every ordered partition of the vertices into blocks of size
+\(O(n)\) has superpolynomial orbit along the family. Thus a choiceless program cannot
+produce the preorder required by that method \cite[Theorem~2 and Corollary~3]{pagopre}.
+
+A second obstacle appears after the parallel edge bundles have been recovered.
+Adjoin to each parity of the shared-pair graph over \(H_3\) a distinguished root
+containing all two-point bundle carriers, together with its transitive closure. The two resulting 222-element structures have identical
+stable histograms under both color refinement (1-WL) and two-dimensional
+Weisfeiler--Leman refinement (2-WL), as computed in Section~\ref{sec:checks}.
+Each bundle records its possible sums. We track which \emph{combinations} the gadget
+rows admit on a face, comparing different cuts by their four common quarters.
+
+Throughout, CPT means choiceless polynomial time \emph{with counting} over hereditarily
+finite sets of atoms, in the sense of Blass, Gurevich and Shelah \cite{bgs,gkps}.
+
+All graphs used as bases are finite, connected, simple and undirected. Logarithms have
+base two. The parameter \(N\) is the number of atoms in the input structure, including
+its row atoms. Definability on a family means that a single polynomially bounded program
+is correct on that promise. We use \(H_n\) for the graph on binary strings of length \(n\)
+at Hamming distance one. Its strings, coordinates and bit values do not occur in the input.
+
+\begin{mainthm}[Unordered hypercubes]\label{th:cube}
+For \(n\ge1\), CPT decides from adjacency alone whether \(|S|\) is even on Pago's
+\(\HH_n^S\), and whether \(\sum_e g(e)=0\) on the half-edge graph
+\(\CFI(H_n,g)\) of Lichter and Schweitzer. A single sentence works on the union of the two
+families. The face computation examines \(n9^{n-1}\) pairs of child rows over all cuts,
+before testing their common boundary.
+\end{mainthm}
+
+For arbitrary product coordinates a single cut may cross edges in several directions.
+Theorem~\ref{th:box} replaces a face boundary by two points of the \emph{same} torsor
+on \(V\times V\). One is determined by the local row families and the other by identifying
+the two occurrences of each edge. This gives the product and folded-cube corollaries in
+Section~\ref{sec:geometry}. Theorem~\ref{th:cyclic} uses directed ports to recover the
+complete residue on a cube for every modulus. Theorem~\ref{th:ring} uses the supplied
+preorder on a different base family, where lengthening private paths makes the
+logarithmic-width theorem applicable. These are positive results on the stated CFI
+presentations. The separation results for general structures are discussed in
+Section~\ref{sec:comparison}.
+
+\section{Reading binary gadgets and cube directions}\label{sec:raw}
+Write \(E(v)\) for the star at \(v\). The common input for the two computations consists
+of the base \(V,E\), a two-point set \(T_e\) for each edge, and a family \(\mathcal R_v\)
+of rows at each vertex. A row is a function on \(E(v)\) selecting a point of each \(T_e\).
+In arbitrary bijections \(\lambda_e:T_e\to\F_2\), the rows at \(v\) are precisely
+\begin{equation}\label{eq:binaryrows}
+ \mathcal R_v=\left\{r\in\prod_{e\in E(v)}T_e:
+             \sum_{e\in E(v)}\lambda_e(r(e))=c_v\right\}.
+\end{equation}
+Reversing \(\lambda_e\) toggles \(c_v\) at both ends, so \(\sum_v c_v\) is intrinsic.
+An even change of the charge vector on a connected base can be realised by clearing
+each leaf of a spanning tree in turn and sending its discrepancy to its parent. The
+resulting flips carry the full row families to one another. The tree and the
+numberings serve only to prove this assertion.
+
+\paragraph{Shared edge pairs.}
+In \(\HH_n^S\), as in \cite[\S3]{pagoxor}, the two atoms of \(T_e\) are adjacent
+mates. A row is adjacent to its selected atoms. In the generating numbering,
+\(c_v=1\) exactly on \(S\). For \(n=2,3\) there are respectively 16 and 56 atoms,
+and the rows are exactly the atoms of degree \(n\). For \(n\ge4\), one obtains a simple square containing a specified spoke by fixing
+its port and another selected port and flipping two of the other coordinates. A mate edge lies on no square. Indeed a
+length-three return through distinct vertices would need another port--port edge
+at an endpoint or an edge between two rows. Hence the endpoints of edges on no
+square are precisely the ports. The pairs in the induced matching are the edge
+fibres. Two rows have the same origin exactly when they meet the same set of
+fibres, since different vertices of degree at least two in a simple graph have
+different stars. An FO interpretation represents an origin by a row modulo equality of
+its star and a fibre by a port modulo equality or matehood. Adjacency to a row gives its selected token. At \(n=1\) the
+even graph is \(K_{1,3}\), and the odd graph is \(P_4\), where \(P_j\) has \(j\) vertices.
+
+\paragraph{Half-edge pairs.}
+Here \(v\) has its own pair of ports over each \(e\in E(v)\), and its rows are all even
+tuples. The ports of \(u,v\) on \(e=uv\) are joined by two crossing links, pairing
+\(a,b\) when \(a+b=g(e)\) \cite[\S6 of the preprint]{ls}. For \(n=3\) both rows
+and ports have degree three. For all \(n\ge3\) the same FO predicate marks the edges on a simple cycle
+of length six. In the cubic gadget the four rows
+and six ports form the graph obtained by subdividing every edge of \(K_4\) once.
+Each spoke lies on a subdivided triangle. At higher degree leave three coordinates free, one of them at the specified
+spoke, and fix all the other coordinates of the row.
+The four resulting rows and their six free ports contain the same subdivided graph.
+
+A simple cycle with \(k\) crossing links projects to a closed walk of length \(k\)
+in the base. A single crossing cannot close, and consecutive crossings need at
+least two internal edges between them since the crossing links form a matching.
+For \(k\ge3\) the length is at least nine. With two crossings the cycle uses the two
+links over a single base edge. The complementary ports at each end share no row,
+so the internal portions each have length at least four. This proves that the
+marked edges are precisely the spokes. Each gadget is a component because any two rows are connected
+by successive two-coordinate flips,
+and consecutive rows agree on at least one remaining coordinate. Every port meets
+a row. Reachability is definable in inflationary fixed-point logic (IFP). Endpoints
+of unmarked edges are ports. For each adjacent pair of components, take the
+\emph{two entire crossing links} as the shared tokens. A row selects the link
+through its neighboring port on that edge. A temporary numbering inherited from
+one end differs at the other by \(g(e)\). Summing the resulting charges in
+\eqref{eq:binaryrows} therefore gives \(\sum_e g(e)\).
+
+For \(n=1\) the half-edge graph is \(P_4\sqcup P_2\) or \(P_3\sqcup P_3\), in
+even and odd order. For \(n=2\) the degree-two gadget has the two equal-bit rows.
+Following a strand through one base step uses three raw edges. The two lifts of
+the base 4-cycle close separately in the even case and join in the odd case,
+giving \(2C_{12}\) and \(C_{24}\). Each of these alternatives is a fixed FO
+diagram. Finally the two adjacency conventions themselves can be distinguished.
+After the four- and six-atom cases, changing exactly two row coordinates at a vertex
+gives a 6-cycle through their spokes and mate edges. These cycles cover the
+shared-pair instance. The half-edge graphs have links
+outside every 6-cycle, including at \(n=2\). All decoding tests thus work with
+fixed formulas on the union.
+
+\paragraph{Geometry of the recovered base.}
+Identify opposite unordered edges of every simple square and take equivalence
+closure by IFP. A square in \(H_n\) alternates two directions. Squares move any
+edge of one direction across all other directions, so the classes are exactly
+the directions. Removing one class gives the two components that are its two
+coordinate values. For a set \(D\) of directions, the connected components using
+only edges in \(D\) are the faces free in \(D\). Write \(W+r\) for the face
+opposite \(W\) across an external direction \(r\). The \(r\)-neighbor map gives
+a bijection \(W\to W+r\). All faces, direction sets, and their two-child cuts
+are retained as unordered objects.
+
+\section{The sum seen from two different cuts}\label{sec:contraction}
+A torsor for \(A=\Z/q\Z\) is a set on which \(A\) acts freely and transitively.
+A directed \(q\)-cycle supplies the action by successor and iteration. A
+two-element set has a unique action for \(q=2\). A chart on a torsor is a
+bijection to \(A\) taking translation by \(h\) to addition of \(h\). A chart
+requires a choice of origin. The following construction will allow us to reason
+with charts without using any in a program.
+
+Suppose two disjoint labelled domains carry torsors \(D_0,D_1\). Pair a point
+\(a\in D_0\) with a point \(b\in D_1\), and keep the whole set
+\begin{equation}\label{eq:orbit}
+       [a,b]=\{(a+h,b-h):h\in A\}.
+\end{equation}
+Here a pair is a function from the two children to their points. The notation
+orders the children only on the page. Interchanging them replaces \(h\) by
+\(-h\) and preserves the same set of functions. There are \(q\) such classes.
+For \(q=2\) they are the two perfect matchings. Each class specifies a possible
+sum of the child labels. Translating either entry by \(t\) induces the same
+translation of the class. What remains is to identify classes obtained from
+\emph{different} bipartitions of the parent. The left panel of Figure~\ref{fig:cuts}
+shows how one assignment to their four intersections compares the two cuts.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,draw=inkblue,line width=.55pt,font=\small]
+  \begin{scope}
+    \node[font=\small\bfseries] at (2.25,2.99) {Two cuts of one domain};
+    \node at (1.25,2.43) {$C_0$}; \node at (3.25,2.43) {$C_1$};
+    \node at (-.10,1.65) {$A_0$}; \node at (-.10,.55) {$A_1$};
+    \fill[inkblue!7] (.25,0) rectangle (4.25,2.2);
+    \draw (.25,0) rectangle (4.25,2.2);
+    \draw[inkblue,line width=1pt] (2.25,0)--(2.25,2.2);
+    \draw[seamgreen,dashed,line width=1pt] (.25,1.1)--(4.25,1.1);
+    \node at (1.25,1.65) {$u_{00}$}; \node at (3.25,1.65) {$u_{01}$};
+    \node at (1.25,.55) {$u_{10}$}; \node at (3.25,.55) {$u_{11}$};
+    \node at (2.25,-.39) {$\sum_i(u_{i0}+u_{i1})=\sum_j(u_{0j}+u_{1j})$};
+  \end{scope}
+  \begin{scope}[xshift=7.15cm]
+    \node[font=\small\bfseries] at (2.25,2.99) {One cut of both factors};
+    \node at (1.25,2.43) {$A$}; \node at (3.25,2.43) {$B$};
+    \node at (-.06,1.65) {$A$}; \node at (-.06,.55) {$B$};
+    \fill[seamgreen!12] (2.25,1.1) rectangle (4.25,2.2);
+    \fill[seamgreen!12] (.25,0) rectangle (2.25,1.1);
+    \draw (.25,0) rectangle (4.25,2.2);
+    \draw (2.25,0)--(2.25,2.2) (.25,1.1)--(4.25,1.1);
+    \node at (1.25,1.65) {$P(A)$}; \node at (3.25,.55) {$P(B)$};
+    \node at (3.25,1.65) {$x$}; \node at (1.25,.55) {$x^\top$};
+    \draw[<->,seamgreen,shorten <=2pt,shorten >=2pt] (2.97,1.53)--(1.58,.71);
+    \node at (2.25,-.39) {$\lambda(x)+\lambda(x^\top)=0\quad(\bmod\,2)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{On the left a quarter assignment identifies the two certificates of its
+total. On the right transposition pairs the two off-diagonal blocks of
+\((A\sqcup B)^2\). In transposition-compatible leaf charts both have the same
+label, so either value of \(x\) gives the same diagonal total.}\label{fig:cuts}
+\end{figure}
+
+\begin{lemma}[Common refinement]\label{lem:sum}
+Let a finite set of leaves carry \(A\)-torsors. In a family of nonempty
+domains containing the singletons, let an admitted cut be an unordered
+partition into two domains. Every nonsingleton has at least one such cut. Suppose that for two cuts of the same domain
+each nonempty intersection of children is a domain, and inside each child
+the other cut restricts to an admitted cut or the identity. There is a
+choiceless construction of a torsor \(D(R)\) for each domain \(R\) and a
+surjective join for each of its cuts. For any charts on the leaves there are
+charts on all \(D(R)\) in which every join adds, and every state is reached by
+a leaf assignment. The construction commutes with isomorphisms of the data.
+\end{lemma}
+\begin{proof}
+Use the given torsor at a leaf. At a larger domain form the classes
+\eqref{eq:orbit} separately for each cut, tagging a class by its cut.
+Call these the certificates. Compare two distinct cuts by assigning an
+arbitrary point to each nonempty intersection of their children. Join the
+points within each child using its previously constructed join, passing
+through a single intersection unchanged. On each route the resulting pair
+of child values belongs to one certificate. Relate the two certificates
+whenever such a witness exists. This test quantifies over at most four
+points. Within a cut relate a certificate only to itself.
+
+Fix any charts on the leaves for the proof and use induction. Each certificate
+at a given cut has a well-defined sum, and that cut has exactly one certificate
+of each sum. Both routes applied to a witness give the sum of its quarter
+labels. Conversely, fixing the states of all but one nonempty intersection and
+varying the last state produces every total \(t\) for the two routes together. Thus compatibility across \emph{every} pair of cuts is
+equality of totals in these auxiliary charts. In particular it is transitive
+across triples of cuts. Its \(q\) classes (singletons if there is just one
+cut) are the points of \(D(R)\). The join sends a child pair to the class of
+its containing certificate. Translation of a certificate by \(h\) translates
+its total by \(h\), so translation descends to a free transitive action on
+the classes. The total gives the required chart. Translating the individual
+leaf charts shifts it by the sum of their translations. Inductively realise both
+child values on their disjoint leaves to realise any parent point.
+All objects used in the definition range over whole carriers, cuts or witness
+relations. Transporting these along an isomorphism preserves the relation
+and hence induces the asserted maps on classes.
+\end{proof}
+
+\section{The boundary equation on a face}\label{sec:face}
+If direction \(j\) is free in a face \(K\), let \(L(K,j)\) be its set of
+\(j\)-edges. Cut this bundle along any free \(i\ne j\), and put
+\(D(K,j)=D(L(K,j))\) using Lemma~\ref{lem:sum} with \(q=2\) and leaves
+\(T_e\). Two distinct cuts intersect in four smaller \(j\)-bundles, and a
+one-edge bundle is a leaf. In charts \(\lambda_e\) a state of \(D(K,j)\)
+therefore represents the sum of the labels on these parallel edges. The two
+states exist irrespective of the rows at vertices of \(K\).
+
+Let \(W\) be free in \(D\). Its boundary in direction \(r\notin D\) has carrier
+\(D(W\cup(W+r),r)\). In particular \(W\) and \(W+r\) see the very same
+two-point set at their common boundary. For \(s(W)=\sum_{v\in W}c_v\),
+the boundary table we compute has the following description in the induced charts,
+\begin{equation}\label{eq:binbound}
+ \Valid(W)=\left\{(x_r)_{r\notin D}:\ \sum_{r\notin D}x_r=s(W)\right\}.
+\end{equation}
+Each tuple stored by the program is a function graph from external directions
+to actual points. At a one-vertex face, \(\mathcal R_v\) gives this table directly.
+
+Consider an \(i\)-cut \(W=A\sqcup B\). Keep all pairs of child rows for which
+\(x_i^A=x_i^B\), the seam condition. For each remaining external direction
+\(r\), join \(x_r^A,x_r^B\) in its parent bundle. The child equations add to
+\eqref{eq:binbound}, since the seam contributes twice. Conversely, start
+with a target tuple satisfying \eqref{eq:binbound}. Surjectivity of every
+bundle join lets us split each of its coordinates into two child states.
+The equation for \(A\) fixes the sole missing seam state. The equation for
+\(B\) then holds with that same state, by the parent equation. Both child
+tuples occur by induction. Thus every cut gives exactly the required
+relation, even if it is empty. At \(W=V\) the table contains the empty
+function precisely in the even case. The program takes the union of cut
+outputs, which by this argument agree.
+
+For a \(k\)-dimensional face there are \(\binom nk2^{n-k}\) possible positions
+and free-direction choices in total. A face of dimension \(k<n\) has
+\(2^{n-k-1}\) valid rows. Hence there are \(3^n\) faces,
+\(n3^{n-1}\) shared bundle domains, and \((5^n-1)/2\) rows on faces with
+nonempty exterior. At a cut of a \(k\)-face each child has \(2^{n-k}\) rows.
+The number of inspected pairs is exactly
+\begin{equation}\label{eq:joins}
+ \sum_{k=1}^n k\binom nk2^{n-k}\bigl(2^{n-k}\bigr)^2
+       =n9^{n-1}.
+\end{equation}
+The input sizes in the two conventions are
+\(N_{\rm P}=2^{2n-1}+n2^n\) and \(N_{\rm L}=2^{2n-1}+2n2^n\).
+In either case \eqref{eq:joins} is
+\(\widetilde O(N^{\log_4 9})\). This exponent counts the boundary joins.
+The representation and polynomial bounds for the entire program are given
+in Section~\ref{sec:resources}. Together with the raw interpretations this proves
+Theorem~\ref{th:cube}.
+
+\paragraph{Relation to symmetric XOR-circuits.}
+Theorem~67 of Pago's full version \cite{pagoxor} derives a necessary circuit
+from a super-symmetric and CFI-symmetric program on the hypercube family.
+Its circuit has polynomial size and orbit in \(2^n\), sensitivity to
+\(\Omega(2^n/n^{3/2})\) edge inputs, and fan-in \emph{dimension} \(O(n)\).
+The dimension bounds the rank of the input sensitivities of the children
+of a gate. The lower bound in Theorem~68 and Corollary~69 assumes that every
+coordinate permutation lifts to a circuit automorphism and, for every wire,
+that each endpoint has orbit of size \(O(n)\) under the stabilizer of the other.
+The necessary circuit theorem supplies neither this orbit-one condition nor
+the two bounds on numbers of gates. The extension to more general witnesses in \S6 of that preprint
+assumes symmetric bases for the stabilizer spaces of a sufficient-support
+witness when deriving its polynomial circuit bound.
+Lemma~61 there constructs invariant binary subspaces of codimension
+\(O(\log n)\) in ambient dimension \(\Theta(n)\) for which every ambient
+basis extending a subspace basis has orbit at least
+\((n/(\log n)^2)^{\log n}\).
+
+In a 3-face a fixed direction admits two cuts of its four-edge bundle.
+Flipping one edge label interchanges the certificates at \emph{both} cuts.
+Taking their two change bits modulo two would erase the change. Identifying
+the certificates by their four quarter values interchanges the two parent
+points. This is the operation used in Lemma~\ref{lem:sum}. It requires neither
+a nested basis nor a total preorder on vertices. The circuit distinction
+above concerns the stated hypotheses and does not require a classification
+of these points under Pago's witness definitions.
+
+\section{Binary CFI in product coordinates}\label{sec:boxes}
+Suppose that a base has a distinguished spanning cube and one additional
+chord. Cutting along a cube direction can put the ends of the chord on
+opposite sides of the cut. A boundary carrying just the parallel cube edges
+then misses one constraint. On \(V\times V\) the chord occupies two cells,
+one for each incidence. We can account for both cells without assigning a
+direction to the chord.
+
+\begin{mainthm}[Binary box theorem]\label{th:box}
+Fix a class with a CPT interpretation of the binary data \eqref{eq:binaryrows}.
+Suppose it also interprets an unordered set \(J\), nonempty finite sets \(X_i\)
+tagged by \(i\in J\), and a functional relation \(p(v,i)=x\) inducing a bijection
+\[
+ V\xrightarrow{\ \sim\ }\prod_{i\in J}X_i,\qquad
+ s=\sum_{i\in J}|X_i|\le c\log(2+N)
+\]
+for a class constant \(c\). Then CPT decides whether \(\sum_v c_v=0\).
+The edge relation may be arbitrary in these coordinates. The same conclusion
+holds for a nonempty polynomial-size family of such charts on the same
+interpreted data, generated uniformly in CPT with a common bound \(c\).
+\end{mainthm}
+
+\paragraph{Rectangles and transpose.}
+If \(V\) has just one vertex, existence of its empty row decides evenness,
+including when the odd gadget has no rows. We may thus assume every vertex
+has positive degree and a nonempty row family. A box \(U\) is given by \(i\mapsto Y_i\) with
+\(\varnothing\ne Y_i\subseteq X_i\). We identify it with the vertices it
+contains. Omit singleton factors, allowing the empty product. Use every
+ordered rectangle \(U\times W\). At \((v,w)\) with \(vw\in E\) place a copy
+of \(T_{vw}\) tagged by that ordered cell. Elsewhere, including on the
+diagonal, place a tagged two-point set with a distinguished zero. Keeping
+both dummy points makes the sum torsor at every nonempty rectangle free.
+Transposition at a cell transports the underlying token, or the dummy bit,
+to the cell \((w,v)\).
+
+Admit each cut that bipartitions one coordinate subset of either factor into
+two nonempty pieces. The sum of \(|Y_i|-1\) over both factors decreases at
+each child. Cuts in different coordinate occurrences have four nonempty
+intersections. Two cuts of the same occurrence restrict each other by
+intersecting the defining subsets. Empty intersections disappear, leaving a
+legal bipartition or an identity in each child. In particular a three-piece
+refinement, which occurs for nested proper subsets, is covered by
+Lemma~\ref{lem:sum}. Denote the resulting two-point torsor by \(D(U,W)\).
+
+Transpose each cut and recursively transpose the child states of its
+certificates. This takes an entire matching to a matching, and transports
+every common-refinement witness to one for the transposed cuts. It descends
+to a map \(x\mapsto x^\top\) from \(D(U,W)\) to \(D(W,U)\) commuting with
+every join. Applying it twice is the identity at leaves and hence at all
+rectangles. For the following two computations fix proof charts with the
+same label on transposed edge tokens and with label zero on each distinguished
+dummy. The induced charts satisfy \(\lambda(x^\top)=\lambda(x)\). The program
+itself uses the transpose map of points.
+
+\begin{lemma}[Gadget total]\label{lem:gadget}
+The rows determine a distinguished \(G\in D(V,V)\) whose label in these
+charts is \(\sum_v c_v\).
+\end{lemma}
+\begin{proof}
+For each \(r\in\mathcal R_v\), decorate the cells of \(\{v\}\times V\)
+with \(r(vw)\) at neighbors \(w\) and the distinguished dummy elsewhere.
+Keep \(r\) as a parameter and evaluate its restrictions to
+\(\{v\}\times W\) in increasing box rank, using all cuts of \(W\).
+Lemma~\ref{lem:sum} makes the label the sum of the prescribed leaf labels
+on that domain, independently of the cut. At \(W=V\) the label is \(c_v\)
+for every actual row. The torsor chart is injective, so the image of the
+whole row family is a singleton of \emph{points}. Take its unique member.
+Now join these one-vertex totals on \(U\times V\) along all first-factor
+cuts of \(U\). On each such rectangle the resulting point has label
+\(\sum_{v\in U}c_v\). This gives \(G\) at the top.
+\end{proof}
+
+\begin{lemma}[Opposite incidences]\label{lem:diag}
+Transposition and the distinguished dummies determine a point \(P(U)\)
+of \(D(U,U)\) for every box \(U\). It is the sum of any assignment which
+uses dummy zero on the diagonal and equal underlying tokens at transposed
+cells. In particular \(P=P(V)\) has label zero.
+\end{lemma}
+\begin{proof}
+Start with the distinguished dummy for a one-vertex diagonal. For each
+cut \(U=A\sqcup B\) form all arrays
+\[
+ \begin{pmatrix}
+       P(A)&x\\ x^\top&P(B)
+ \end{pmatrix}\qquad (x\in D(A,B)).
+\]
+Join across the columns within each row, then join the two resulting rows
+(Figure~\ref{fig:cuts}). By induction their full sum has label
+\(0+\lambda(x)+\lambda(x^\top)+0=0\) in \(\F_2\).
+Changing \(x\) or the cut therefore leaves the output point unchanged.
+Conversely each \(x\) is realised by an assignment to \(A\times B\).
+Its transpose realises \(x^\top\) with the same underlying leaf tokens,
+and the diagonal assignments extend it by induction. Every paired
+assignment on \(U^2\) restricts in just this way. Hence the computed
+singleton has the claimed meaning. The algorithm ranges over two block
+states at a time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:box}]
+Compare \(G\) and \(P\) in \(D(V,V)\). The preceding lemmas and injectivity
+of the chart give \(G=P\) exactly for even total charge. Independent changes
+of chart at the ordered cells translate the labels of both points by the
+same amount. Every edge has its two ordered cells in the construction.
+For several charts keep the chart as a parameter, take the image of all
+charts under this Boolean test, and read its unique member. The image
+is a singleton by the charge characterization.
+
+There are \(b=\prod_i(2^{|X_i|}-1)\le 2^s\) boxes and \(b^2\) rectangles.
+The boxes can be generated from subsets of the tagged union of the \(X_i\)
+by requiring every coordinate to be represented. A rectangle with coordinate
+occurrence sizes \(h_j\) has \(\sum_j(2^{h_j-1}-1)\le 2^{s+1}\) unordered
+cuts. Each pair of cuts uses at most \(2^4\) assignments of quarter states.
+Consequently there are \(O(2^{4s})\) such witnesses over all rectangles.
+For \(R_0\) interpreted rows, evaluating all row restrictions uses
+\(O(R_0 b\,2^{s+1})\) cut evaluations. The remaining joins, transpose
+maps and memberships are polynomial in these bounds and the interpreted
+data. Section~\ref{sec:resources} gives their choiceless realization.
+\end{proof}
+
+\section{Recovering product coordinates from the graph}\label{sec:geometry}
+The product theorem requests coordinate values as an unordered set for
+each factor. Coordinates of this kind can be recovered from an ordinary
+connected Cartesian product without rooting it, even when several factors
+are isomorphic.
+
+\begin{lemma}[Intrinsic coordinates]\label{lem:feder}
+The Cartesian prime edge classes of a finite connected simple graph and
+the coordinate-value classes for each prime are interpretable in order-free
+IFP with quotients.
+\end{lemma}
+\begin{proof}
+For edges \(xy,uv\) put \(xy\,\Theta\,uv\) when
+\[
+ \dd(x,u)+\dd(y,v)\ne\dd(x,v)+\dd(y,u).
+\]
+Put distinct incident edges \(xy,yz\) in \(\tau\) when
+\(N(x)\cap N(z)=\{y\}\). Feder's product relation
+\((\Theta\cup\tau)^*\) is precisely the prime edge relation of the
+connected graph \cite{feder,ip}; see \cite[Theorem~3.1]{ip}.
+
+To compute it without a number sort, form the inflationary fixed point
+\(L(a,b,c,d)\) seeded by \(a=b\), with extension rule
+\[
+ c\ne d\ \land\ \exists a'\sim a\ \forall c'\sim c\
+                     L(a',b,c',d).
+\]
+Its meaning is \(\dd(a,b)\le\dd(c,d)\).
+For soundness take \(c'\) on a shortest path from \(c\) to \(d\).
+For completeness induct on \(\dd(a,b)\), taking \(a'\) one step closer
+to \(b\). Every neighbor \(c'\) has \(\dd(c',d)\ge\dd(c,d)-1\).
+Since \(x\sim y\), each difference \(\dd(x,z)-\dd(y,z)\) lies in
+\(\{-1,0,1\}\). The signs, computed by two \(L\)-tests, differ at
+\(z=u,v\) exactly for \(\Theta\). The test for \(\tau\) is first-order.
+Take equivalence closure on edges by IFP. For each resulting class \(i\),
+the components after deleting its edges are its values \(X_i\). Indeed in
+the prime factorization a component fixes the \(i\)th coordinate, and all
+other factors remain connected. Membership of \(v\) in its component
+gives the asserted bijection.
+\end{proof}
+
+\begin{cor}[Hamming graphs and Cartesian products]\label{cor:products}
+Both raw binary CFI queries are in CPT on \(H(n,q)=K_q^{\square n}\)
+uniformly for all \(n\ge1,\ q\ge2\). They are also in CPT on Cartesian
+products of connected factors of uniformly bounded order, and on products
+for which the sum of nontrivial factor orders is at most \(c\log(2+N)\)
+with \(c\) fixed.
+\end{cor}
+\begin{proof}
+A complete graph of order at least two is Cartesian-prime, since a
+nontrivial product has two vertices at distance two. In \(H(n,q)\) the
+classes of Lemma~\ref{lem:feder} are therefore its axes. More explicitly,
+copies of a given edge in parallel layers satisfy \(\Theta\), and two
+value-pairs in a clique sharing exactly one value also satisfy \(\Theta\).
+These steps connect even disjoint value-pairs when \(q\ge4\).
+Different axes have equal metric cross-sums and incident edges on
+different axes have a second common neighbor across their square.
+The argument includes \(q=2\) with a single value-pair.
+The degree is \(d=n(q-1)\), and either raw graph contains
+\(q^n2^{d-1}\) row atoms. Thus \(s=nq=d+n\le 1+\log N\),
+also for one factor and for growing \(q\).
+
+For general connected products omit trivial factors. Refining an order
+\(ab\) into orders \(a,b\ge2\) can only decrease their sum, since
+\(a+b\le ab\). A bound on the given sum thus applies to the intrinsic
+prime decomposition. If every factor has order at most \(C\), there are
+at most \(\log|V|\) primes and each has order at most \(C\).
+Apply Theorem~\ref{th:box} using these prime coordinates and the
+raw interpretations below. A product consisting solely of trivial factors
+is dealt with directly there.
+\end{proof}
+
+\begin{cor}[Folded cubes]\label{cor:folded}
+For \(m\ge2\) let \(FQ_m\) be the simple Cayley graph on
+\(\F_2^m/\langle\mathbf1\rangle\) with the coordinate images as
+generators. Both raw binary CFI queries on the family \(FQ_m\) are in CPT.
+\end{cor}
+\begin{proof}
+For \(m\ge5\) the only nonempty dependence on distinct generators uses
+all \(m\). Thus every simple 4-cycle alternates two generators, and
+opposite-edge closure respects generators. Translations by the other
+generators connect every edge in a fixed generator class, since those
+\(m-1\) generators span the quotient. The classes are perfect matchings.
+Omitting any one leaves a spanning \(H_{m-1}\), as its remaining generators
+are a basis. Use all \(m\) complements as coordinate charts, and in every
+chart retain the \emph{original} edges and rows. Each has
+\(s=2(m-1)=2\log |V|\).
+
+At \(m=2\) the two generator images coincide, giving the simple graph
+\(K_2\). At \(m=3\) the graph is \(K_4\), and deleting any of its three
+perfect matchings gives a 4-cycle. At \(m=4\) parity descends to the
+quotient. Each of the eight vertices sees all four vertices of the opposite
+parity, so \(FQ_4=K_{4,4}\). Some squares now use all four generators.
+Enumerate all \(4!=24\) perfect matchings of this fixed graph. Each
+complement is \(H_3\), since in the bipartition of the 3-cube the only
+missing neighbor of opposite parity is the antipode. The same argument
+works for every omitted matching by relabelling one part. Matching
+enumeration in these bounded cases has fixed arity. Unanimity in
+Theorem~\ref{th:box} gives the result, including the contribution of
+the omitted edges.
+\end{proof}
+
+\subsection{Raw adjacency over irregular factors}\label{sec:irregular}
+In Corollary~\ref{cor:products} even a single factor can have leaves or
+vertices of degree two. We give the raw decoding details since a regular
+degree test would lose these cases. Over \(K_1\) the shared-pair graph
+contains one empty row in the even case and is empty in the odd case.
+The half-edge presentation has just the empty row and zero twist.
+The \(K_2\) cases were identified in Section~\ref{sec:raw}.
+
+\paragraph{Shared pairs on a connected base.}
+Suppose first the minimum base degree is at least two. A port on \(uv\) has
+degree \(1+2^{d(u)-2}+2^{d(v)-2}\), strictly larger than the row degree
+at either endpoint. The mates have the same degree. Thus precisely the
+rows have all neighbors of strictly larger degree. Counting performs these
+comparisons, after which the induced matching and the star quotient of
+Section~\ref{sec:raw} give the required data.
+
+On a base with leaves other than \(K_2\), the raw degree-one vertices are
+exactly the leaf rows. Every port has a mate and meets a row of a non-leaf.
+Let \(\ell\) be a leaf row, \(p\) its neighbor, and \(d\ge2\) the base
+degree at the other end of this fibre. Besides \(\ell\), the neighbors
+of \(p\) are its mate \(p'\), of degree \(1+2^{d-2}\), and \(2^{d-2}\)
+rows of degree \(d\). The degree of \(p\) determines \(d\). For \(d\ge4\)
+the displayed degrees distinguish the mate. For \(d=2,3\) on a nonstar
+there is another edge from this base vertex to a non-leaf. Each of the
+neighboring rows therefore has, besides \(p\), a neighbor of degree
+strictly larger than \(d\). All neighbors of \(p'\) other than \(p\)
+have degree \(d\), which again identifies the mate.
+
+The exceptional stars at these degrees, \(P_3\) and \(K_{1,3}\), have
+respectively two and three raw leaves and a total of 8 and 13 atoms.
+These tests isolate them. A connected nonstar with the same leaf count
+has at least two internal vertices, each with at least two rows, and
+with three leaves at least one has degree at least three. Together with
+two ports per edge this makes its raw order strictly larger. In either
+star the charge is even just when some center row sees the selected port
+of every leaf, by \eqref{eq:binaryrows} in the numbering where the leaf
+selections are zero. This test is a bounded FO condition.
+
+For the remaining cases begin with \emph{all} detected leaf fibres and
+their known singleton gadgets. Given a known fibre and the rows at one
+end, the neighbors of its two tokens, after removing the tokens and the
+known rows, are exactly the rows at the opposite end. A gadget of degree
+at least two uses both tokens on each incident edge across its row family.
+The union of its row neighborhoods therefore recovers all those fibres
+as an induced matching. At a leaf the incoming fibre is already known.
+Iterate these steps to stability. By distance from the initial leaves
+in the connected base, every gadget and fibre is recovered.
+
+\paragraph{Half edges on a connected base.}
+The 6-cycle argument of Section~\ref{sec:raw} works at each gadget of
+degree at least three. A lower-degree gadget by itself has no cycle.
+Consequently the nontrivial marked components are exactly the high-degree
+gadgets. Their ports have an unmarked incident edge and their rows have
+none. Within one such component two distinct ports are mates of a local
+coordinate exactly when they share no row. Indeed, two values at different
+coordinates always extend to an even word in degree at least three.
+
+Delete the marked edges. Each high port now starts a path ending at another
+high port or at a leaf terminal. The two paths starting at a local
+complementary port pair trace the two strands of one base corridor.
+For \(l\) intervening degree-two vertices a high-to-high strand has
+\(3l+1\) edges. At a leaf the two lengths are \(3l+1\) and \(3l+2\),
+because exactly one terminal port sees a row. Measured from the starting
+port, the crossing links are the steps from \(3j\) to \(3j+1\)
+for \(0\le j\le l\). Positions \(3j+2\), \(0\le j<l\), on the two
+strands are the two rows of a single degree-two vertex. The last vertex
+of the longer leaf strand is the leaf row. These assertions follow by
+traversing the equal-bit gadget at each intermediate vertex. Thus paired
+steps recover each fibre as two entire links and paired positions recover
+the origins. Traversing from the other high end gives the same grouping in
+reverse order, including for a corridor returning to the starting gadget.
+Path components and distances from a specified endpoint are obtainable
+by fixed points and counting. All high port pairs initiate the operation
+in parallel. Connectivity ensures that they reach all low vertices.
+
+If there is no high gadget, the base is a path or a cycle. Over a cycle of
+length \(a\) the two strands are \(2C_{3a}\) in the even case and
+\(C_{6a}\) in the odd case. Over a path of \(a\ge1\) edges the two
+component orders are \(3a-1,3a+1\) in the even case and \(3a,3a\) in
+the odd case. Indeed the two terminal leaf rows extend the same strand
+exactly for even twist. The presence of a raw degree-one vertex
+distinguishes the path case. Component counts and equality of sizes
+decide both queries directly. This also covers the half-edge graph
+over \(H(1,3)=K_3\).
+
+\section{Directed cyclic ports on cubes}\label{sec:cyclic}
+A binary fibre carries a distinguished flip as soon as its two elements
+are known. For larger \(q\), a directed cycle similarly fixes a generator
+without fixing a zero. Opposite incidences now have separate torsors,
+and the matching between them reverses translation. Retaining that
+matching across an entire cut will recover the residue, including its sign.
+
+For \(q\ge2\) write \(A=\Z/q\Z\). The vocabulary consists of three binary
+relations \((I,C,E_0)\) on one universe of row and port atoms. For each
+ordered cube incidence \(v,w\) there is a directed \(C\)-cycle \(T_{v,w}\)
+of length \(q\). In generating coordinates, for each \(v\) there is one
+row for every tuple \((a_w)_{w\sim v}\) with \(\sum_w a_w=0\). Relation
+\(I\) runs from that row to its selected port on every incident cycle.
+The symmetric relation \(E_0\) matches the two cycles of \(e=vw\)
+by \(a+b=g(e)\). These are all the tuples of the three relations.
+
+\begin{mainthm}[Cyclic twist invariant]\label{th:cyclic}
+In this vocabulary one CPT interpretation computes the ordinal
+\(h=\sum_e g(e)\bmod q\), \(0\le h<q\), on all \(H_n\), \(n\ge1\),
+uniformly in \(q\ge2\). Thus zero is definable by a single sentence,
+also on the union of the moduli \(2^i\), \(i\ge1\).
+The triple \((n,q,h)\) is a complete isomorphism invariant.
+\end{mainthm}
+
+\paragraph{Decoding the three relations.}
+The domain of \(C\) gives the ports and its components give their cycles.
+Group rows by the set of cycles met by \(I\). Each group is exactly one
+origin, since cycles at different origins are disjoint. The full set of
+cycles occurs even in degree one, when its sole row sees just one port.
+The matching \(E_0\) recovers adjacent origins and an anti-bijection
+between the two incidence torsors for each edge. Read \(q\) as the common
+cycle size, and \(n\) as the number of recovered cube directions.
+Compute the action \((p,t,C^tp)\) by iterating successor for the
+ordinals \(0\le t<q\). Every port cycle now has the same unit of
+translation.
+
+\paragraph{Lifting the seam.}
+For a face \(W\) free in \(D\) and \(r\notin D\), let \(D_{\dir}(W,r)\)
+be the torsor obtained from the outward leaves \(T_{v,v+r}\), \(v\in W\).
+Apply Lemma~\ref{lem:sum} to the cuts of \(W\), with the anti-diagonal
+classes \eqref{eq:orbit}. The \(r\)-boundary on the far side has its own
+carrier \(D_{\dir}(W+r,r)\). Define
+\[
+ B(W,r):D_{\dir}(W,r)\longrightarrow D_{\dir}(W+r,r)
+\]
+by induction. At a vertex it is the \(E_0\)-matching. If \(W=A_0\sqcup A_1\),
+pair \(\join(a_0,a_1)\) with the join of \(B(A_0,r)(a_0),B(A_1,r)(a_1)\)
+at the translated cut of \(W+r\). Take all child pairs and all cuts.
+Replacing \((a_0,a_1)\) by \((a_0+t,a_1-t)\) changes the paired values
+by \((-t,t)\), which fixes their class. In the generating charts each
+cut therefore gives the same formula
+\begin{equation}\label{eq:seam}
+ B(W,r)(x)=g_r(W)-x,\qquad
+ g_r(W)=\sum_{v\in W}g(\{v,v+r\}).
+\end{equation}
+All arguments occur by surjectivity of the joins. Thus the constructed
+relation is a total anti-bijection, and the construction from the opposite
+side gives its inverse. The constant in \eqref{eq:seam} is an expression
+in proof charts. The graph of \(B\) requires no such charts.
+
+\begin{proof}[Proof of Theorem~\ref{th:cyclic}]
+Write \(g_{\Int}(W)\) for the sum of twists on the edges internal to \(W\).
+In the generating charts, the boundary table now satisfies
+\begin{equation}\label{eq:cycbound}
+ \Valid(W)=\left\{(x_r)_{r\notin D}:\ 
+             \sum_{r\notin D}x_r=-g_{\Int}(W)\pmod q\right\}.
+\end{equation}
+At vertices these are exactly the input rows. For an \(i\)-cut
+\(W=A_0\sqcup A_1\), require the two seam entries to be paired by
+\(B(A_0,i)\), then join the corresponding remaining entries.
+The two child equations add, and by \eqref{eq:seam} the seam contributes
+\(g_i(A_0)\). Removing it gives the displayed parent sum. Conversely,
+split each prescribed exterior state using its surjective join. The two
+child equations each determine their own seam entry, and the parent
+equation gives \(a_i+b_i=g_i(A_0)\). Hence these entries are paired
+by \(B(A_0,i)\), and both child rows occur by induction. This proves
+\eqref{eq:cycbound} as an equality of relations at every cut.
+
+At the last cut the children each have a unique one-coordinate row.
+Write \(a,b\) for their entries. Read off the unique ordinal \(h<q\)
+for which
+\[
+             b+h=B(A_0,i)(a).
+\]
+In generating charts \(h=g_i(A_0)-a-b
+ =g_i(A_0)+g_{\Int}(A_0)+g_{\Int}(A_1)\), the total twist. This formula
+also proves agreement of all top cuts. The actual difference is measured
+\emph{within the far-side torsor} using its successor, so independent
+changes of local origins have no effect.
+
+Isomorphisms preserve \(n,q,h\). Conversely identify two base cubes with
+the same \(n\) and write \(\delta_e=g'(e)-g(e)\). If their totals agree,
+\(\sum_e\delta_e=0\). Split each \(\delta_e\) arbitrarily between its
+endpoints as \(t_{u,e}+t_{v,e}=\delta_e\). The vertex sums of the
+\(t_{v,e}\) have total zero. On a rooted spanning tree move each leaf's
+residual to its parent by making opposite adjustments at the ends of the
+tree edge. All edge equations persist and all vertex sums end at zero.
+Translating \(T_{v,w}\) by \(t_{v,e}\) then preserves the directed cycle,
+takes the source matching to the target matching, and carries each complete
+zero-sum row family bijectively to its counterpart. This gives an
+isomorphism for every \(q\), including composite \(q\).
+
+There are \(N_q=2^n(q^{n-1}+nq)\) atoms and \(2n3^{n-1}\) directed
+bundle domains. With nonempty exterior, a \(k\)-face has
+\(q^{n-k-1}\) valid rows. The total number of such rows and the number
+of all-cut child pairs, respectively, are
+\[
+ \frac{(1+2q)^n-1}{q},
+ \qquad
+ \sum_{k=1}^n k\binom nk2^{n-k}q^{2(n-k)}
+      =n(1+2q^2)^{n-1}.
+\]
+For fixed \(q\) the latter has exponential-base exponent
+\(\log_{2q}(1+2q^2)\) in \(N_q\). Uniformly,
+\(q,q^{n-1}\le N_q\) and \(3^n\le N_q^{\log_2 3}\), so the pair
+count is at most \(nN_q^{2+\log_2 3}\). Comparing cuts uses at most
+\(q^4\) quarter assignments per pair. These bounds and the realization in
+Section~\ref{sec:resources} give a single CPT program.
+\end{proof}
+
+\paragraph{The inner-only presentation.}
+Lichter's construction over \(\Z/2^i\Z\) begins with a totally ordered
+base \cite[\S5 of the preprint]{lichter}. Its atoms are inner rows.
+The quaternary \(R_I,R_C\) compare, using the induced lexicographic
+order, sets of directed base incidences at which two row coordinates are
+equal or consecutive. There are also the origin preorder and the shifted
+edge relations \(R_{E,c}\). Deleting the origin preorder alone retains
+order information. In \(R_I\) the support of \((a,a)\) is the entire
+directed star at its origin. These nonempty stars are distinct at distinct
+origins and the quaternary relation compares them.
+
+There is also a loss of information if one keeps only \(R_I,R_C,R_{E,0}\)
+on inner rows in dimension one. The two rows each have sole coordinate zero,
+so \(R_{E,0}\) is empty for every nonzero twist and the two quaternaries
+are twist-independent. Distinct nonzero residues then give identical
+reducts whenever \(q\ge3\), in particular at \(q=4\) within Lichter's
+moduli. The full list of shifted relations distinguishes them there.
+Lichter observes in \S5 that the zero-shift relation suffices for the
+automorphism group in his construction and discusses the other shifts
+in three-variable counting logic. The dimension-one example rules out
+a uniform recovery of their values from that reduct across all our twists.
+Theorem~\ref{th:cyclic} uses explicit cycles and their matching throughout.
+
+\section{Private paths on the colored ring of cliques}\label{sec:ring}
+Lichter and Schweitzer exhibit a family with both degree and color-class
+size of order the square root of the base order, on which witnessed
+symmetric choice decides the CFI query \cite[Corollary~65, pp.~74--75
+of the preprint]{ls}. The explicit CFI input is already exponentially
+larger than a color class. We use some of this space to lengthen the
+base while keeping the original class width.
+
+\begin{mainthm}[Colored ring of cliques]\label{th:ring}
+The binary CFI decision query on the origin-preordered half-edge inputs
+from Corollary~65 of Lichter and Schweitzer is in CPT. For \(n\ge2\)
+a CPT interpretation attaches a private path of length \(2^n\) to each
+base vertex and gives a parity-preserving instance of the logarithmic
+base-color-class theorem of Pakusa, Schalth\"ofer and Selman. The target
+has at most \(6N\) CFI atoms.
+\end{mainthm}
+\begin{proof}
+Let \(G_n\) consist of \(n\) cliques of size \(n\), with complete
+bipartite adjacency between consecutive cliques around the ring. The
+cliques are the classes of the given total preorder. For \(n\ge3\) the
+base order is \(M=n^2\) and the degree is \(d=3n-1\). At \(n=3\) this
+is the complete graph on nine vertices with three ordered classes.
+With the simple-graph convention \(n=2\) gives \(K_4\) with \(d=3\).
+There are \(Md/2\) base edges and
+\[
+                      N=M(2^{d-1}+2d)
+\]
+half-edge atoms. The decoding of Section~\ref{sec:raw} recovers the
+gadgets, their rows and the two crossing links over each edge. The
+preorder on row origins recovers the given order of clique classes.
+
+For \(L=2^n\) take vertices \((v,j)\), \(0\le j\le L\), put the original
+edges at \(j=0\), and join \((v,j)\) to \((v,j+1)\). The pure ordinal
+\(L\) is obtained by \(n\) doublings, where \(n\) is the size of a base
+class. Order the new classes by \((j,[v])\) lexicographically, with
+\([v]\) the original class. The padded base is connected, has
+\(M'=M(L+1)\) vertices, \(E'=Md/2+ML\) edges, and class width
+\(n\le\log M'\). This last inequality is measured in base vertices.
+
+The target of \cite[\S3]{pss} has two shared tokens per edge and adjacency
+between a row and its selected tokens. On an old edge use its two crossing
+links. On a new edge use a distinct tagged copy of \(\{0,1\}\). For each
+old vertex extend its local family by
+\[
+ \{(r,0):r\in\mathcal R_v\}\ \cup\
+ \{(\operatorname{flip}_e(r),1):r\in\mathcal R_v,\ e\in E(v)\}.
+\]
+Flipping any one old incidence reverses the old word's parity. Conversely
+every complementary word flips back into \(\mathcal R_v\) at any one of
+its incidences. Extensional union over all incidences thus gives all rows
+of the required charge at degree \(d+1\). At internal path vertices
+use \(00,11\), and at the terminal leaf use \(0\). The new vertices
+contribute zero to the charge. With a common proof numbering of the
+old crossing links the sum at the old vertices is precisely \(\sum_e g(e)\).
+For the target adjacency put in exactly the row--token incidences.
+The interpretation also supplies the padded base preorder and the origin
+of every row and fibre. In an origin-color encoding a row inherits its
+vertex class, and a fibre its pair of endpoint classes sorted in the
+base preorder, with separate type tags. All base classes, stars and row
+neighborhoods used by the algorithm of \cite[\S5]{pss} are thereby
+available.
+
+There are \(M2^d\) old-vertex rows, \(M(2L-1)\) path rows, and \(2E'\)
+edge atoms. Hence
+\[
+ N'=M(2^d+d+4L-1)\le6N,
+\]
+since \(L\le2^{d-1}\), also at \(n=2\). Constructing the complementary
+family takes \(d\) candidates per old row. Even explicit preorder and
+incidence tables have polynomial size. Theorem~1 of \cite{pss} applies
+to the connected padded base by \(n\le\log M'\). Composing its sentence
+with this interpretation decides the original parity. If the family
+includes \(n=1\), its unique twist is zero. One may return the constant
+even instance on an ordered \(K_2\), with four target CFI atoms. This
+preserves the bound also at the one-atom input.
+\end{proof}
+
+\section{Realization in choiceless polynomial time}\label{sec:resources}
+We give the registers of a choiceless abstract state machine and their
+relational implementation. Both store the points themselves, with no
+origin chosen on any torsor.
+
+\paragraph{An abstract state machine.}
+Work in \(\HF\) over the input atoms, with pairing, union, bounded
+comprehension, singleton extraction and cardinality as a pure ordinal
+\cite{bgs,gkps}. Alongside the input keep a finite control state, a rank
+counter and tables of fixed-length records encoded by tagged tuples.
+
+\begin{enumerate}
+\item For the raw and geometric interpretations, represent each
+equivalence class by the set of its elements. Compute reachability by
+one-edge extension to stability. Starting with \(\{\varnothing\}\),
+adjoin each single element in parallel to all current subsets of the
+directions or the tagged coordinate values. Union removes duplicates.
+Store each resulting face or box with its cuts and children.
+\item Starting at the leaves, process domains by rank. For every cut
+form the certificates \eqref{eq:orbit} of all child pairs. Their
+arguments are indexed by the children. Compute compatibility by looking
+up joins of the nonempty quarters. By Lemma~\ref{lem:sum}, a certificate
+and its compatible certificates form one parent point. Record which point
+contains the certificate of each child pair. For cycles also record the
+translated action. For rectangles transpose the child certificates before
+passing to their parent classes.
+\item On a cube compute the seam graphs, then the boundary relations
+by increasing face dimension. For each compatible pair of child rows
+form one HF set of pairs \((r,\join(x_r,y_r))\) indexed by the exterior.
+Collect these sets at each face, including a processed face whose table
+is empty. At the top test for the empty function, or read the unique
+ordinal difference in the cyclic case. On rectangles keep the input
+row as a parameter through its full row evaluation, then compute the
+first-factor and diagonal totals by rank and test their equality.
+\end{enumerate}
+
+There are at most \(2^n\) direction subsets and \(2^s\) tagged-value
+subsets in the respective programs. Auxiliary charts supply a single
+additional parameter to all the tables.
+
+\paragraph{Time and active sets.}
+The exact boundary pair counts are given in \eqref{eq:joins} and in
+Theorem~\ref{th:cyclic}. For either cube construction there are
+\(O(n3^n)\) bundle domains, \(O(n^2)\) cut pairs per domain and at most
+\(q^4\) quarter assignments per cut pair, taking \(q=2\) in the binary
+case. The \(q\) certificates at a cut have \(q^2\) entries altogether.
+Each candidate boundary function has at most \(n\) entries. For a
+rectangle the \(O(2^{4s})\) witness bound includes same-coordinate
+refinements, with up to four nonempty intersections. Child assignments,
+joins and transposes have fixed arity, and each input row is used only
+on its own row rectangles. A box may be stored by its tagged subset or
+its memberships in the polynomial-size interpreted base. A family of
+polynomially many charts multiplies the resource bound by its size.
+In particular \(2^s\le2N\) for the Hamming graphs, \(2^s\le|V|^C\) for
+bounded factors, and \(2^s=|V|^2\) in each folded spanning-cube chart.
+
+The active-object bound counts the union of transitive closures. A
+point used at several cuts is one object with several membership
+records. The preceding bounds include the entries of function graphs
+and certificates. Fixed-arity relations for the raw and geometric
+interpretations have polynomial size. For instance the distance
+comparison stabilizes within \(|V|^4+1\) stages. The contraction needs
+\(O(n+s+1)\) rank levels, and constructing the cyclic action takes \(q\)
+stages. Both time and active size are therefore polynomial, including
+the fixed costs of an external CPT interpreter when one is supplied.
+On the ring the PSS time polynomial is evaluated at most at \(6N\).
+
+\paragraph{Interpretation programs.}
+Gr\"adel, Pakusa, Schalth\"ofer and Kaiser characterize CPT by polynomial
+iteration of first-order interpretations with the H\"artig quantifier
+\cite[Theorem~1]{gkps}. For a direct implementation, keep membership,
+sorts, tagged record relations and finite control. A comprehension with
+parameters \(\bar u\) produces a descriptor with its instruction tag
+and \(\bar u\) as fields. Define its prospective members by the
+comprehension predicate over previously represented objects, staging a
+nested image from the inside out. Old and new set descriptors give
+the same object exactly when their membership columns agree on every
+member. Quotient by this FO equivalence, comparing atoms separately
+by identity, and carry the membership and record relations through it.
+
+A cut comparison uses a parent, two cuts and at most four witness
+states. A boundary row of variable length needs just the producing
+child rows and their cut as parameters for its membership column.
+Equicardinality against initial segments of a pure counter sort gives
+the required cardinalities. Extend the sort by successor within a fixed
+polynomial bound. Halt and output test the control and final record,
+so interpretation dimension is independent of \(n,q\).
+A polynomial clock and an active-object bound extend the programs to all
+inputs. A stage of single-element subset extension or any fixed-arity
+interpretation over a bounded state has polynomial size, so a budget
+test between stages suffices. On the promises the bounds above ensure
+that all stages finish.
+
+\section{Mathematical and computational scope}\label{sec:comparison}
+Cai, F\"urer and Immerman proved a lower bound for bounded-variable
+counting logic \cite{cfi}. For CPT, the PSS result on unordered bases
+of linear maximum degree already covers the one-factor complete graphs
+\cite[\S6]{pss}. The cube degree is logarithmic in the base order. On the colored ring,
+the originally supplied base classes have width \(n\) on \(n^2\) vertices.
+Theorem~\ref{th:ring} settles the decision query on this example. The
+WSC canonization results of Lichter and Schweitzer have a stronger output
+requirement \cite{ls}.
+
+The OpenAI preprint dated 23 September 2026 \cite[Theorem~1 and Corollary~3]{oai}
+gives an all-input linear-consistency query in a vocabulary of eight binary
+relations. It is in polynomial time and outside full CPT with counting.
+On nonempty structures the same query belongs to both \(\mathrm{FPS}_3\)
+and \(\mathrm{FPR}_3\), yielding
+\(\mathrm{FPS}_3\not\subseteq\CPT\) and \(\mathrm{FPR}_3\not\subseteq\CPT\).
+The separating structures are built on three-dimensional grids. Their
+symmetry group contains a Heisenberg-type extension in which the product of
+two face translations adds a central edge flow with a correction
+\(\frac12\sum_f\omega(a_f,a'_f)\partial f\), where \(\omega\) is
+alternating and \(\partial f\) is the oriented face boundary. The
+commutator produces a central flow detected by the curl of an edge
+functional. The resulting support bound applies across all finite HF
+ranks \cite[\S\S2--3]{oai}. In the present constructions the \emph{fibre
+translations} are abelian. In particular, opposite cyclic ports satisfy
+a scalar sum equation and joins identify different parenthesizations of
+an abelian sum. Cube-like geometry alone supplies neither that equation
+nor the row interface of Theorem~\ref{th:box}.
+
+The companion preprint dated 24 September proves
+\(\CPT\subsetneq\CPT+\mathrm{WSC}\) for Boolean queries, using a sentence
+with one witnessed-choice occurrence that separates charged grid pairs
+\cite[Theorem~1.1]{oaiwsc}. The colored ring's binary CFI query and this
+separating query are distinct. Table~\ref{tab:scope} records the scope
+of the arguments used here.
+
+\begin{table}[!hb]
+\centering\small
+\caption{Mathematical and computational scope.}\label{tab:scope}
+\begin{tabularx}{\linewidth}{@{}L{.25\linewidth}Y@{}}
+\toprule
+Statement & Argument or evidence\\
+\midrule
+Binary cubes & Raw FO/IFP recovery, all-cut torsor construction and exact boundary relation. The join count concerns the explicit row tables.\\\addlinespace[3pt]
+Binary products & A sufficient chart hypothesis. Rectangle transposition accounts for arbitrary edges. Feder's prime relation supplies the Cartesian charts.\\\addlinespace[3pt]
+Cyclic cubes & Uniform computation of a residue and classification in the fixed, directed-port vocabulary. The sign uses the successor on each port cycle.\\\addlinespace[3pt]
+Colored ring & Explicit charge-preserving reduction to PSS Theorem~1. The target bound counts CFI atoms and its width bound counts base vertices.\\\addlinespace[3pt]
+Python computations & Exact finite evaluations on relabelled structures and stable WL histograms on one expansion pair. The uniform definability and resource bounds are analytic.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Finite checks}\label{sec:checks}
+The accompanying \texttt{verify.py} evaluates the constructions on
+permuted adjacency or relation tables. A serial computation numbers a
+recovered torsor locally. It represents the alignment of two cuts by the
+offset obtained from one quarter assignment and its translates, and
+checks agreement at the different cuts. This uses the free action proved
+in Lemma~\ref{lem:sum}. Local numberings make these serial calculations possible. Section~\ref{sec:resources}
+gives the choiceless realization by full compatibility classes.
+The recorded full run in \texttt{verification.json} used seed 20261209.
+
+\paragraph{Binary cubes.}
+There are 448 shared-pair and 410 half-edge cases. At \(H_1\) all four
+vertex masks and both edge twists were tested. At \(H_2,H_3\) both
+encodings were tested on all 16 and 256 vertex masks, respectively.
+For the half-edge fixtures each selected vertex contributes its outgoing
+edge of a directed Hamilton cycle. At \(H_3\) this gives 256 distinct
+functions out of \(2^{12}=4096\) possible edge twists. All 12 individual
+edge twists were also tested there. At \(H_4,H_5\) the shared-pair tests
+cover all 16 and 32 single vertices and all 32 and 80 endpoint pairs
+of edges. The half-edge tests cover all 32 and 80 single edges.
+Each of these two dimensions has six additional random cases for each
+encoding.
+
+\paragraph{Refinement on the bundle expansion.}
+Start with even and singly twisted shared-pair \(H_3\). Keep the raw
+adjacency. Adjoin as a distinguished root the set of all two-point
+bundle carriers and include their transitive closure, representing
+child pairs as unordered sets because their leaf supports are disjoint.
+Non-leaf states are the classes of their cut matchings. Color atoms,
+ordinary sets and root separately and give the membership relation
+both directed incidence colors. Each expansion has 222 elements.
+With one shared palette the two 1-WL histograms agree through stability
+in three refinement passes. Joint-replacement 2-WL on all ordered pairs
+stabilizes in five passes at 571 pair colors with the same multiplicities.
+For each pair \((a,b)\) the refinement counts every intermediate \(z\)
+by the ordered pair of colors of \((a,z),(z,b)\). Checked automorphisms
+let the script share that calculation on pair orbits. This test concerns
+the specified expansion, before adjoining boundary relations.
+
+\paragraph{Rectangles.}
+The rectangle test returned both prescribed charges on six Cartesian
+bases. It recovered two factors of order \(q\) on \(H(2,q)\) for
+\(q=3,4\), and three of order 3 on \(H(3,3)\). On \(K_2\square K_3\),
+\(C_4\square K_3\) and \(K_3\square P_3\) it recovered prime orders
+\((2,3)\), \((2,2,3)\) and \((3,3)\), respectively.
+In the cube with a body diagonal added, the
+single twist on the extra edge changed the answer. The folded-cube
+checks used \(K_2\) at \(m=2\) and all \(3,24,5,6\) charts at
+\(m=3,4,5,6\), for both parities. Row restriction is evaluated on all
+actual rows, and the diagonal check uses both off-diagonal states at
+every cut.
+
+\paragraph{Cyclic ports and padding.}
+All \(q\) output residues were tested for each of
+\[
+ (n,q)=(1,5),(2,4),(3,2),(3,3),(3,4),(3,5),(3,8),(4,4),
+\]
+giving 35 tests from the three raw relations. For each of the rings
+\(G_3,G_4\), the script constructed target instances for zero twists,
+one twist and two twists. Under a second permutation it reread every
+padded row in fresh fibre numberings and compared charges. The respective
+triples (input atoms, padded base vertices, target atoms) were
+\((1296,81,2655)\) and \((16736,272,33952)\), with class widths 3 and 4.
+These checks evaluate the reduction and its output charge. The decision
+procedure on the target is supplied by the cited theorem.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu formulated the research problem, directed the proof
+strategy, and take responsibility for the content of the paper. The AI
+assistants Codex and Antigravity contributed to proof exploration,
+independent audit, Python verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}\small
+\bibitem{bgs} A. Blass, Y. Gurevich and S. Shelah. Choiceless polynomial time.
+\emph{Ann. Pure Appl. Logic} \textbf{100}(1--3) (1999), 141--187. \doi{10.1016/S0168-0072(99)00005-6}.
+\bibitem{cfi} J.-Y. Cai, M. F\"urer and N. Immerman. An optimal lower bound on the number of variables for graph identification.
+\emph{Combinatorica} \textbf{12}(4) (1992), 389--410. \doi{10.1007/BF01305232}.
+\bibitem{drr} A. Dawar, D. Richerby and B. Rossman. Choiceless polynomial time, counting and the Cai--F\"urer--Immerman graphs.
+\emph{Ann. Pure Appl. Logic} \textbf{152}(1--3) (2008), 31--50. \doi{10.1016/j.apal.2007.11.011}.
+\bibitem{feder} T. Feder. Product graph representations.
+\emph{J. Graph Theory} \textbf{16}(5) (1992), 467--488. \doi{10.1002/jgt.3190160508}.
+\bibitem{gkps} E. Gr\"adel, W. Pakusa, S. Schalth\"ofer and {\L}. Kaiser. Characterising choiceless polynomial time with first-order interpretations.
+In \emph{30th Annual ACM/IEEE Symposium on Logic in Computer Science} (2015), 677--688. \doi{10.1109/LICS.2015.68}.
+\bibitem{ip} W. Imrich and I. Peterin. Recognizing Cartesian products in linear time.
+\emph{Discrete Math.} \textbf{307}(3--5) (2007), 472--483. \doi{10.1016/j.disc.2005.09.038}.
+\bibitem{lichter} M. Lichter. Separating rank logic from polynomial time.
+\emph{J. ACM} \textbf{70}(2) (2023), 14:1--14:53. \doi{10.1145/3572918}. Preprint \ax{2104.12999v5}.
+\bibitem{ls} M. Lichter and P. Schweitzer. Choiceless polynomial time with witnessed symmetric choice.
+\emph{J. ACM} \textbf{71}(2) (2024), 7:1--7:70. \doi{10.1145/3648104}. Preprint \ax{2205.14003v3}.
+\bibitem{oai} OpenAI. Choiceless polynomial time with counting does not capture polynomial time.
+\href{https://github.com/openai/math/blob/main/preprints/Choiceless-polynomial-time-with-counting-does-not-capture-polynomial-time-September-23-2026/paper.pdf}{Preprint dated 23 September 2026}.
+\bibitem{oaiwsc} OpenAI. Witnessed symmetric choice is strictly stronger than choiceless polynomial time with counting.
+\href{https://github.com/openai/math/blob/main/preprints/Witnessed-symmetric-choice-is-strictly-stronger-than-choiceless-polynomial-time-with-counting-September-24-2026/paper.pdf}{Preprint dated 24 September 2026}.
+\bibitem{pagopre} B. Pago. Choiceless computation and symmetry: limitations of definability.
+In \emph{29th EACSL Annual Conference on Computer Science Logic}, LIPIcs \textbf{183} (2021), 33:1--33:21.
+\doi{10.4230/LIPIcs.CSL.2021.33}. Full version \ax{2401.07147v1}.
+\bibitem{pagoxor} B. Pago. Lower bounds for choiceless polynomial time via symmetric XOR-circuits.
+In \emph{48th International Symposium on Mathematical Foundations of Computer Science}, LIPIcs \textbf{272} (2023), 73:1--73:15.
+\doi{10.4230/LIPIcs.MFCS.2023.73}. Numbering from the full version \ax{2302.05426v1}.
+\bibitem{pss} W. Pakusa, S. Schalth\"ofer and E. Selman. Definability of Cai--F\"urer--Immerman problems in choiceless polynomial time.
+In \emph{25th EACSL Annual Conference on Computer Science Logic}, LIPIcs \textbf{62} (2016), 19:1--19:17.
+\doi{10.4230/LIPIcs.CSL.2016.19}.
+\end{thebibliography}
+\end{document}

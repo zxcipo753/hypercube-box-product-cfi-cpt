@@ -1,0 +1,222 @@
+{
+  "mode": "full",
+  "seconds": 2.2714,
+  "seed": 20261209,
+  "status": "passed",
+  "suites": {
+    "suite_four": {
+      "checks": {
+        "G3": {
+          "class_width": 3,
+          "input_atoms": 1296,
+          "padded_CFI_atoms": 2655,
+          "padded_vertices": 81,
+          "twist_cases": 3
+        },
+        "G4": {
+          "class_width": 4,
+          "input_atoms": 16736,
+          "padded_CFI_atoms": 33952,
+          "padded_vertices": 272,
+          "twist_cases": 3
+        }
+      },
+      "seconds": 0.8967
+    },
+    "suite_one": {
+      "checks": {
+        "cases": {
+          "half_H1_all": 2,
+          "half_H2_vertex_masks": 16,
+          "half_H3_single_edge": 12,
+          "half_H3_vertex_masks": 256,
+          "half_H4_random": 6,
+          "half_H4_single_edge": 32,
+          "half_H5_random": 6,
+          "half_H5_single_edge": 80,
+          "pago_H1_all": 4,
+          "pago_H2_vertex_masks": 16,
+          "pago_H3_vertex_masks": 256,
+          "pago_H4_random": 6,
+          "pago_H4_single_vertex": 16,
+          "pago_H4_two_ends_of_edge": 32,
+          "pago_H5_random": 6,
+          "pago_H5_single_vertex": 32,
+          "pago_H5_two_ends_of_edge": 80
+        },
+        "expanded_WL": {
+          "atoms_and_sets": 222,
+          "wl1_rounds": 3,
+          "wl2_pair_colors": 571,
+          "wl2_rounds": 5
+        }
+      },
+      "seconds": 1.1413
+    },
+    "suite_three": {
+      "checks": {
+        "H1_Z5": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "H2_Z4": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "H3_Z2": [
+          0,
+          1
+        ],
+        "H3_Z3": [
+          0,
+          1,
+          2
+        ],
+        "H3_Z4": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "H3_Z5": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "H3_Z8": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "H4_Z4": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "seconds": 0.0829
+    },
+    "suite_two": {
+      "checks": {
+        "C4xK3": {
+          "charges": [
+            0,
+            1
+          ],
+          "prime_orders": [
+            2,
+            2,
+            3
+          ]
+        },
+        "FQ2": {
+          "charges": [
+            0,
+            1
+          ],
+          "simple_base": "K2"
+        },
+        "FQ3": {
+          "charges": [
+            0,
+            1
+          ],
+          "charts_per_instance": 3
+        },
+        "FQ4": {
+          "charges": [
+            0,
+            1
+          ],
+          "charts_per_instance": 24
+        },
+        "FQ5": {
+          "charges": [
+            0,
+            1
+          ],
+          "charts_per_instance": 5
+        },
+        "FQ6": {
+          "charges": [
+            0,
+            1
+          ],
+          "charts_per_instance": 6
+        },
+        "H(2,3)": {
+          "charges": [
+            0,
+            1
+          ],
+          "prime_orders": [
+            3,
+            3
+          ]
+        },
+        "H(2,4)": {
+          "charges": [
+            0,
+            1
+          ],
+          "prime_orders": [
+            4,
+            4
+          ]
+        },
+        "H(3,3)": {
+          "charges": [
+            0,
+            1
+          ],
+          "prime_orders": [
+            3,
+            3,
+            3
+          ]
+        },
+        "H3+chord": {
+          "charges": [
+            0,
+            1
+          ],
+          "twist_on_chord": true
+        },
+        "K2xK3": {
+          "charges": [
+            0,
+            1
+          ],
+          "prime_orders": [
+            2,
+            3
+          ]
+        },
+        "K3xP3": {
+          "charges": [
+            0,
+            1
+          ],
+          "prime_orders": [
+            3,
+            3
+          ]
+        }
+      },
+      "seconds": 0.1503
+    }
+  }
+}

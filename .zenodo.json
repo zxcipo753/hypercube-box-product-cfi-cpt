@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "resource_type": {"id": "publication-preprint"},
+    "title": "Choiceless Polynomial Time on Unordered Hypercubes and Box-Product CFI Graphs",
+    "publication_date": "2026-12-09",
+    "version": "1.0.0",
+    "publisher": "Zenodo",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [{"scheme": "orcid", "identifier": "0009-0009-2486-2485"}]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Wu, Peiwei",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "identifiers": [{"scheme": "orcid", "identifier": "0009-0008-3096-1669"}]
+        },
+        "affiliations": []
+      }
+    ],
+    "description": "<p>Choiceless polynomial time with counting decides binary Cai–Fürer–Immerman parity on unordered hypercubes from either shared-pair or half-edge adjacency. Common refinements identify sums from different cuts of a face. If a base admits interpretable product coordinates and the sum of the factor orders is O(log N) for N input atoms, parity is determined by comparing two torsor points on the square of the base. The comparison includes every edge. This criterion covers Hamming graphs, Cartesian products of bounded-order factors, and folded cubes.</p><p>On hypercubes with directed cyclic ports, one program computes the total twist uniformly in the modulus. The dimension, the modulus and this residue classify the structures up to isomorphism. For the colored ring of cliques of Lichter and Schweitzer, adding private paths reduces parity to a CFI instance of logarithmic base color width with at most six times as many CFI atoms.</p>",
+    "subjects": [
+      {"subject": "Choiceless polynomial time"},
+      {"subject": "CFI graphs"},
+      {"subject": "Hypercubes"},
+      {"subject": "Graph products"},
+      {"subject": "Torsors"}
+    ],
+    "languages": [{"id": "eng"}],
+    "rights": [{"id": "cc-by-4.0"}, {"id": "mit"}],
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/zxcipo753/hypercube-box-product-cfi-cpt",
+        "scheme": "url",
+        "relation_type": {"id": "issupplementedby"}
+      },
+      {
+        "identifier": "10.4230/LIPIcs.CSL.2021.33",
+        "scheme": "doi",
+        "relation_type": {"id": "references"}
+      },
+      {
+        "identifier": "10.4230/LIPIcs.MFCS.2023.73",
+        "scheme": "doi",
+        "relation_type": {"id": "references"}
+      },
+      {
+        "identifier": "10.1145/3648104",
+        "scheme": "doi",
+        "relation_type": {"id": "references"}
+      },
+      {
+        "identifier": "10.1145/3572918",
+        "scheme": "doi",
+        "relation_type": {"id": "references"}
+      },
+      {
+        "identifier": "10.4230/LIPIcs.CSL.2016.19",
+        "scheme": "doi",
+        "relation_type": {"id": "references"}
+      },
+      {
+        "identifier": "10.1002/jgt.3190160508",
+        "scheme": "doi",
+        "relation_type": {"id": "references"}
+      }
+    ]
+  }
+}
